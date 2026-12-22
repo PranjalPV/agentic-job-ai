@@ -203,13 +203,13 @@ python backend/scripts/benchmark.py --runs 5
 
 Run from the repository root with the backend test dependencies installed.
 
-- `python backend/scripts/benchmark.py --runs 5 --latency 0.10 --letters 2` executes the same LangGraph workflow twice per pair, alternating which runs first. Serial uses max_concurrency=1. The sample below used five jobs, two letters and a simulated 100 ms service delay. The default fake embedder runs locally without sleeps. This compares execution strategies already supported by the graph. It does not measure production latency.
+- `python backend/scripts/benchmark.py --runs 5 --latency 0.10 --letters 2` executes the same LangGraph workflow twice per pair, alternating which runs first. Serial uses max_concurrency=1. The sample below used LangGraph 1.1.10 on Python 3.11, five jobs, two letters and a simulated 100 ms service delay. The default fake embedder runs locally without sleeps. This compares execution strategies already supported by the graph. It does not measure production latency.
 - `python backend/scripts/benchmark_cache.py` checks equality of five ranked jobs and scores on 200 pairs using one deterministic fixture. It compares the fallback and cached score paths with no database calls, network or added delays. One profile lookup replaces a profile lookup followed by a redundant six-text embedding batch.
 - Reapply `supabase-pgvector.sql` to update the optional database function. Expiry runs from the last live upsert, so frequent reads do not keep stale vacancies active. The access timestamp only controls LRU eviction.
 
 | Local comparison | Baseline | Optimized |
 |---|---:|---:|
-| Simulated workflow median, five pairs | 2.037 s serial | 0.701 s parallel |
+| Simulated workflow median, five pairs | 1.946 s serial | 0.639 s parallel |
 | Full cache hit, embedding calls | 2 | 1 |
 | Full cache hit, texts embedded | 7 | 1 |
 

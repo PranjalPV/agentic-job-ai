@@ -3,10 +3,10 @@
   "runs": [
     {
       "serial": {
-        "analysis_seconds": 1.748,
-        "cover_letter_seconds": 0.655,
-        "wall_seconds": 2.403,
-        "sum_of_call_seconds": 1.913,
+        "analysis_seconds": 1.344,
+        "cover_letter_seconds": 0.616,
+        "wall_seconds": 1.96,
+        "sum_of_call_seconds": 1.907,
         "calls": {
           "parse_resume": 1,
           "search_adzuna": 1,
@@ -25,147 +25,9 @@
         ]
       },
       "parallel": {
-        "analysis_seconds": 0.464,
-        "cover_letter_seconds": 0.24,
-        "wall_seconds": 0.704,
-        "sum_of_call_seconds": 1.918,
-        "calls": {
-          "parse_resume": 1,
-          "search_adzuna": 1,
-          "search_jooble": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "parallel": {
-        "analysis_seconds": 0.478,
-        "cover_letter_seconds": 0.243,
-        "wall_seconds": 0.721,
-        "sum_of_call_seconds": 1.923,
-        "calls": {
-          "parse_resume": 1,
-          "search_adzuna": 1,
-          "search_jooble": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      },
-      "serial": {
-        "analysis_seconds": 1.421,
-        "cover_letter_seconds": 0.643,
-        "wall_seconds": 2.065,
-        "sum_of_call_seconds": 1.911,
-        "calls": {
-          "parse_resume": 1,
-          "search_adzuna": 1,
-          "search_jooble": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "serial": {
-        "analysis_seconds": 1.395,
-        "cover_letter_seconds": 0.642,
-        "wall_seconds": 2.037,
-        "sum_of_call_seconds": 1.911,
-        "calls": {
-          "parse_resume": 1,
-          "search_adzuna": 1,
-          "search_jooble": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      },
-      "parallel": {
-        "analysis_seconds": 0.46,
-        "cover_letter_seconds": 0.232,
-        "wall_seconds": 0.691,
-        "sum_of_call_seconds": 1.915,
-        "calls": {
-          "parse_resume": 1,
-          "search_adzuna": 1,
-          "search_jooble": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      }
-    },
-    {
-      "parallel": {
-        "analysis_seconds": 0.463,
-        "cover_letter_seconds": 0.238,
-        "wall_seconds": 0.701,
-        "sum_of_call_seconds": 1.923,
-        "calls": {
-          "parse_resume": 1,
-          "search_jooble": 1,
-          "search_adzuna": 1,
-          "embed": 1,
-          "llm_json": 14,
-          "llm_text": 2
-        },
-        "jobs_found": 14,
-        "jobs_analyzed": 5,
-        "search_attempts": 1,
-        "cover_letters": 2,
-        "letter_drafts": [
-          1,
-          1
-        ]
-      },
-      "serial": {
-        "analysis_seconds": 1.378,
-        "cover_letter_seconds": 0.64,
-        "wall_seconds": 2.018,
+        "analysis_seconds": 0.425,
+        "cover_letter_seconds": 0.214,
+        "wall_seconds": 0.639,
         "sum_of_call_seconds": 1.91,
         "calls": {
           "parse_resume": 1,
@@ -186,11 +48,57 @@
       }
     },
     {
+      "parallel": {
+        "analysis_seconds": 0.436,
+        "cover_letter_seconds": 0.212,
+        "wall_seconds": 0.648,
+        "sum_of_call_seconds": 1.909,
+        "calls": {
+          "parse_resume": 1,
+          "search_jooble": 1,
+          "search_adzuna": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      },
       "serial": {
-        "analysis_seconds": 1.388,
-        "cover_letter_seconds": 0.637,
-        "wall_seconds": 2.025,
-        "sum_of_call_seconds": 1.912,
+        "analysis_seconds": 1.329,
+        "cover_letter_seconds": 0.617,
+        "wall_seconds": 1.946,
+        "sum_of_call_seconds": 1.907,
+        "calls": {
+          "parse_resume": 1,
+          "search_adzuna": 1,
+          "search_jooble": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "serial": {
+        "analysis_seconds": 1.327,
+        "cover_letter_seconds": 0.615,
+        "wall_seconds": 1.942,
+        "sum_of_call_seconds": 1.906,
         "calls": {
           "parse_resume": 1,
           "search_adzuna": 1,
@@ -209,10 +117,102 @@
         ]
       },
       "parallel": {
-        "analysis_seconds": 0.465,
-        "cover_letter_seconds": 0.229,
-        "wall_seconds": 0.694,
-        "sum_of_call_seconds": 1.919,
+        "analysis_seconds": 0.424,
+        "cover_letter_seconds": 0.213,
+        "wall_seconds": 0.637,
+        "sum_of_call_seconds": 1.911,
+        "calls": {
+          "parse_resume": 1,
+          "search_adzuna": 1,
+          "search_jooble": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "parallel": {
+        "analysis_seconds": 0.426,
+        "cover_letter_seconds": 0.213,
+        "wall_seconds": 0.639,
+        "sum_of_call_seconds": 1.909,
+        "calls": {
+          "parse_resume": 1,
+          "search_adzuna": 1,
+          "search_jooble": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      },
+      "serial": {
+        "analysis_seconds": 1.331,
+        "cover_letter_seconds": 0.616,
+        "wall_seconds": 1.947,
+        "sum_of_call_seconds": 1.908,
+        "calls": {
+          "parse_resume": 1,
+          "search_adzuna": 1,
+          "search_jooble": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "serial": {
+        "analysis_seconds": 1.331,
+        "cover_letter_seconds": 0.613,
+        "wall_seconds": 1.944,
+        "sum_of_call_seconds": 1.908,
+        "calls": {
+          "parse_resume": 1,
+          "search_adzuna": 1,
+          "search_jooble": 1,
+          "embed": 1,
+          "llm_json": 14,
+          "llm_text": 2
+        },
+        "jobs_found": 14,
+        "jobs_analyzed": 5,
+        "search_attempts": 1,
+        "cover_letters": 2,
+        "letter_drafts": [
+          1,
+          1
+        ]
+      },
+      "parallel": {
+        "analysis_seconds": 0.422,
+        "cover_letter_seconds": 0.222,
+        "wall_seconds": 0.644,
+        "sum_of_call_seconds": 1.91,
         "calls": {
           "parse_resume": 1,
           "search_adzuna": 1,
@@ -232,8 +232,12 @@
       }
     }
   ],
-  "serial_median_s": 2.037,
-  "parallel_median_s": 0.701,
-  "median_reduction_pct": 65.59,
-  "resume_after_crash": null
+  "serial_median_s": 1.946,
+  "parallel_median_s": 0.639,
+  "median_reduction_pct": 67.16,
+  "resume_after_crash": {
+    "calls_before_crash": 12,
+    "calls_repeated_on_resume": 2,
+    "calls_a_full_restart_would_repeat": 13
+  }
 }

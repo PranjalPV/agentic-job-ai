@@ -45,6 +45,12 @@ def get_active_stream_writer() -> Optional[Any]:
     w = _current_writer.get()
     if w is not None:
         return w
+    # LangGraph 1.x exposes the writer through the public runtime API.
+    try:
+        from langgraph.config import get_stream_writer
+        return get_stream_writer()
+    except (ImportError, RuntimeError, LookupError):
+        pass
     try:
         from langgraph.utils.runnable import var_child_runnable_config
         conf = var_child_runnable_config.get()
