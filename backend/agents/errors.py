@@ -23,6 +23,10 @@ def is_transient(exc: Exception) -> bool:
         return False
     if isinstance(exc, TransientError):
         return True
+    # A plain RuntimeError cannot be an SDK transport exception. Avoid loading
+    # both provider SDKs on the API's error-reporting path.
+    if type(exc) is RuntimeError:
+        return False
 
     try:
         import requests

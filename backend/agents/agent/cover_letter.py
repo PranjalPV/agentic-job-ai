@@ -143,21 +143,18 @@ Score from 1 (poor) to 5 (excellent). Approve only if score >= 4 and there are n
 
     try:
         review = r.context.services.llm_json(REVIEWER_PROMPT, prompt)
-    except InvalidLLMOutput as e:
+    except InvalidLLMOutput:
         review = None
-        error = e
 
-    if review is not None:
-        try:
-            score = max(1, min(5, int(float(review.get("score")))))
-        except (TypeError, ValueError):
-            score = None
-        approved = review.get("approved") is True and (score is None or score >= 4)
-        feedback = str(review.get("feedback") or "")
-    else:
-        # Don't block the letter if the reviewer answer is unusable
-        logger.warning("Cover letter review invalid for %s: %s", job.get("title"), error)
-        score, approved, feedback = None, True, ""
+    if not isinstance(review, dict):
+        review = {}
+    score = review.get("score")
+    if type(score) is not int or not 1 <= score <= 5:
+        score = None
+    approved = review.get("approved") is True and score is not None and score >= 4
+    feedback = str(review.get("feedback") or "")
+    if score is None:
+        feedback = "Review unavailable. Check the draft against the resume before use."
 
     return {"review_score": score, "approved": approved, "feedback": feedback}
 

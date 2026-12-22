@@ -21,11 +21,11 @@ create table if not exists cached_jobs (
   last_accessed_at timestamptz not null default now()
 );
 
--- 3. Create high-speed HNSW index for sub-15ms cosine similarity search
+-- 3. Create high-speed HNSW index for cosine similarity search
 create index if not exists idx_cached_jobs_embedding 
   on cached_jobs using hnsw (embedding vector_cosine_ops);
 
--- Index for sliding TTL and LRU access sorting
+-- Index for fixed freshness window and LRU access sorting
 create index if not exists idx_cached_jobs_created_at on cached_jobs (created_at desc);
 create index if not exists idx_cached_jobs_last_accessed on cached_jobs (last_accessed_at desc);
 
@@ -50,34 +50,24 @@ language plpgsql
 security definer
 as $$
 begin
-  -- Update last_accessed_at for LRU tracking on matching records
-  update cached_jobs
-  set last_accessed_at = now()
-  where id in (
-    select c.id
-    from cached_jobs c
-    where c.created_at >= now() - (max_age_days || ' days')::interval
-      and (1 - (c.embedding <=> query_embedding)) >= match_threshold
-    order by (1 - (c.embedding <=> query_embedding)) desc
-    limit match_count
-  );
-
-  -- Return matching fresh jobs sorted by cosine similarity
+  -- Freshness follows the last live upsert. Reads only affect eviction order.
   return query
-  select
-    c.id,
-    c.title,
-    c.company,
-    c.location,
-    c.description,
-    c.apply_link,
-    c.source,
-    (1 - (c.embedding <=> query_embedding)) as similarity
-  from cached_jobs c
-  where c.created_at >= now() - (max_age_days || ' days')::interval
-    and (1 - (c.embedding <=> query_embedding)) >= match_threshold
-  order by similarity desc
-  limit match_count;
+  with hits as materialized (
+    select c.id, c.embedding <=> query_embedding as distance
+    from cached_jobs c
+    where c.created_at >= now() - make_interval(days => max_age_days)
+      and c.embedding <=> query_embedding <= 1 - match_threshold
+    order by c.embedding <=> query_embedding
+    limit match_count
+  ), touched as (
+    update cached_jobs as j set last_accessed_at = now()
+    from hits h where j.id = h.id
+    returning j.id, j.title, j.company, j.location, j.description,
+              j.apply_link, j.source, h.distance
+  )
+  select t.id, t.title, t.company, t.location, t.description,
+         t.apply_link, t.source, 1 - t.distance
+  from touched t order by t.distance, t.id;
 end;
 $$;
 

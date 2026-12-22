@@ -3,7 +3,7 @@ from langgraph.graph import END
 from langgraph.types import Send
 
 from agents.graph.runtime import Runtime, get_runtime
-from agents.agent.job_discovery import search_queries
+from agents.agent.job_discovery import profile_text, search_queries
 from agents.utils import emit_progress, logger
 
 
@@ -18,19 +18,6 @@ def dedupe_jobs(jobs):
     return list(unique.values())
 
 
-def profile_text(parsed_resume):
-    """
-    Short profile used for matching. The embedding model only reads
-    ~256 tokens, so the structured profile is used instead of the full resume.
-    """
-    parts = [
-        parsed_resume.get("suggested_role", ""),
-        parsed_resume.get("summary", ""),
-        "Skills: " + ", ".join(parsed_resume.get("skills", [])),
-    ]
-    return ". ".join(p for p in parts if p)
-
-
 def match_jobs(state, runtime: Runtime = None):
     """
     LangGraph node:
@@ -42,22 +29,31 @@ def match_jobs(state, runtime: Runtime = None):
         emit_progress("No jobs found yet", stage="match")
         return {"ranked_jobs": []}
 
-    vectors = np.asarray(r.context.services.embed(
-        [profile_text(state["parsed_resume"])]
-        + [f"{job['title']}. {job['description']}" for job in jobs]
-    ))
-    scores = vectors[1:] @ vectors[0]   # vectors are normalized -> cosine similarity
+    # pgvector already compared these jobs to this exact profile. For partial
+    # hits or older cache adapters, rerank the whole batch in one embedding space.
+    if all((job.get("source") or "").startswith("Cached (")
+           and isinstance(job.get("_similarity"), (int, float))
+           and -1.00001 <= job["_similarity"] <= 1.00001 for job in jobs):
+        scores = np.asarray([job["_similarity"] for job in jobs])
+        vectors = None
+    else:
+        vectors = np.asarray(r.context.services.embed(
+            [profile_text(state["parsed_resume"])]
+            + [f"{job['title']}. {job['description']}" for job in jobs]
+        ))
+        scores = vectors[1:] @ vectors[0]
 
     order = np.argsort(-scores)[: r.context.top_n_jobs]
     ranked = []
     for rank, idx in enumerate(order):
         job = dict(jobs[idx])
+        job.pop("_similarity", None)
         job["id"] = rank
         job["score"] = round(float(scores[idx]), 4)
         ranked.append(job)
 
     # Save newly discovered live jobs into shared vector database cache
-    if r.context.services.cache_jobs and jobs:
+    if r.context.services.cache_jobs and vectors is not None:
         live_indices = [
             i for i, job in enumerate(jobs)
             if not (job.get("source") or "").startswith("Cached")

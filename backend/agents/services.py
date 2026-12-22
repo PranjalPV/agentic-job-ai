@@ -6,6 +6,7 @@ object through LangGraph's runtime context. The real implementations
 live here; tests pass fakes instead.
 """
 import hashlib
+from datetime import datetime, timezone
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
@@ -313,6 +314,7 @@ class SupabaseVectorStore:
                     "location": clean_text(row.get("location")),
                     "description": clean_text(row["description"]),
                     "apply_link": row.get("apply_link"),
+                    "_similarity": row.get("similarity"),
                     "source": f"Cached ({row.get('source') or 'DB'})",
                 }
                 for row in rows
@@ -338,6 +340,8 @@ class SupabaseVectorStore:
                 vec = [float(x) for x in vectors[idx]]
                 rows.append({
                     "fingerprint": fp,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "last_accessed_at": datetime.now(timezone.utc).isoformat(),
                     "title": title,
                     "company": company,
                     "location": location,
