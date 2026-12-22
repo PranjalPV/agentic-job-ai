@@ -19,7 +19,7 @@
 ## 🌟 Key Features
 
 * 📄 **Intelligent PDF Resume Parsing**: Extracts structured skills, experience levels, and targeted roles using **Google Gemini** structured JSON schemas.
-* ⚡ **Shared Vector Cache (`pgvector`)**: High-speed retrieval tier using Supabase `pgvector` with HNSW indexing, 7-day sliding TTL auto-expiry, and LRU eviction capped at 5,000 jobs (~20MB storage).
+* ⚡ **Shared Vector Cache (`pgvector`)**: High-speed retrieval tier using Supabase `pgvector` with HNSW indexing, 7-day freshness from the latest live upsert, and LRU eviction capped at 5,000 jobs (~20MB storage).
 * 🔍 **Multi-Source Job Search**: Queries **Adzuna** and **Jooble** concurrently with real-time deduplication.
 * 🧠 **Semantic Embedding Matcher**: Computes dense vector representations and ranks jobs by cosine similarity with dynamic search widening if match density is low.
 * 🧭 **Skill Gap & Roadmap Generation**: Runs parallel subgraphs per top job to highlight missing skills and construct week-by-week learning milestones via **Groq**.
@@ -38,7 +38,7 @@ flowchart TD
     Start([📄 Upload PDF Resume]) --> ParseResume[parse_resume<br/>Gemini Structured Extraction]
     ParseResume --> SearchCache[search_cache<br/>⚡ Supabase pgvector HNSW Query]
     
-    SearchCache -- "Fresh Cache Hit (>= 5 jobs)" --> MatchJobs[match_jobs<br/>Instant Ranking in 15ms]
+    SearchCache -- "Fresh Cache Hit (>= 3 jobs by default)" --> MatchJobs[match_jobs<br/>Reuse cosine scores]
     SearchCache -- "Cache Miss / Refresh Needed" --> BuildQuery[build_search_query]
     
     subgraph JobSearch [Concurrent Live Discovery]
@@ -92,7 +92,7 @@ flowchart TD
 | **Parallel Fan-Out (`Send`)** | Job analysis & Application Kit generation | Dispatches isolated tasks concurrently, cutting wall-clock execution time |
 | **Subgraphs** | `analyze_job`, `cover_letter` | Encapsulates multi-step logic into isolated, independently testable state machines |
 | **Reflection Loop** | Cover letter writer $\leftrightarrow$ reviewer | Self-correcting feedback cycle that eliminates hallucinations |
-| **Vector Cache Fast-Path** | `search_cache` $\rightarrow$ `route_after_cache` | Queries shared pgvector cache (<15ms) and bypasses live external APIs on cache hits |
+| **Vector Cache Fast-Path** | `search_cache` $\rightarrow$ `route_after_cache` | Reuses pgvector cosine scores and skips both job providers on a full cache hit |
 | **Human-in-the-Loop (`interrupt`)** | `select_jobs` node | Suspends execution state until candidate confirms target roles in UI |
 | **Persistent Checkpointer** | SQLite (local) / PostgreSQL (production) | Preserves pipeline state across reboots; crashed runs resume without redoing work |
 
@@ -199,9 +199,21 @@ pytest backend/tests
 python backend/scripts/benchmark.py --runs 5
 ```
 
-### Benchmark Metrics (Live Run):
-* **Parallel Execution Speedup:** **1.76x** faster compared to sequential API calling (61s wall-clock vs 110s cumulative).
-* **Fault-Tolerant Resumption:** 100% of finished node outputs skipped when resuming from checkpoint after crash.
+### Reproducible local benchmarks
+
+Run from the repository root with the backend test dependencies installed.
+
+- `python backend/scripts/benchmark.py --runs 5 --latency 0.10 --letters 2` executes the same LangGraph workflow twice per pair, alternating which runs first. Serial uses max_concurrency=1. The sample below used five jobs, two letters and a simulated 100 ms service delay. The default fake embedder runs locally without sleeps. This compares execution strategies already supported by the graph. It does not measure production latency.
+- `python backend/scripts/benchmark_cache.py` checks equality of five ranked jobs and scores on 200 pairs using one deterministic fixture. It compares the fallback and cached score paths with no database calls, network or added delays. One profile lookup replaces a profile lookup followed by a redundant six-text embedding batch.
+- Reapply `supabase-pgvector.sql` to update the optional database function. Expiry runs from the last live upsert, so frequent reads do not keep stale vacancies active. The access timestamp only controls LRU eviction.
+
+| Local comparison | Baseline | Optimized |
+|---|---:|---:|
+| Simulated workflow median, five pairs | 2.037 s serial | 0.701 s parallel |
+| Full cache hit, embedding calls | 2 | 1 |
+| Full cache hit, texts embedded | 7 | 1 |
+
+The raw paired timings and workload counts are in [paired-example.json](backend/scripts/paired-example.json). Real provider quotas, latency and job mix can vary. The cover-letter quality review is separate from the resume keyword estimate. Neither represents an employer ATS score.
 
 ---
 

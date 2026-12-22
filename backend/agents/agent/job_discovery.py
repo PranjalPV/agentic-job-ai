@@ -77,6 +77,19 @@ def make_search_node(source_name, attempts=2, retry_delay=1.0):
     return search
 
 
+def profile_text(parsed_resume):
+    """
+    Short profile used for matching. The embedding model only reads
+    ~256 tokens, so the structured profile is used instead of the full resume.
+    """
+    parts = [
+        parsed_resume.get("suggested_role", ""),
+        parsed_resume.get("summary", ""),
+        "Skills: " + ", ".join(parsed_resume.get("skills", [])),
+    ]
+    return ". ".join(p for p in parts if p)
+
+
 def search_cache(state, runtime: Runtime = None):
     """
     LangGraph node:
@@ -87,23 +100,18 @@ def search_cache(state, runtime: Runtime = None):
     if not services.vector_search:
         return {"job_results": []}
 
-    parsed = state.get("parsed_resume", {})
-    parts = [
-        parsed.get("suggested_role", ""),
-        parsed.get("summary", ""),
-        "Skills: " + ", ".join(parsed.get("skills", [])),
-    ]
-    text = ". ".join(p for p in parts if p)
+    text = profile_text(state.get("parsed_resume", {}))
     if not text:
         return {"job_results": []}
 
     emit_progress("Checking shared vector cache for recent matches...", stage="search")
     try:
+        started = time.perf_counter()
         vectors = services.embed([text])
         query_vector = vectors[0]
         cached_jobs = services.vector_search(query_vector, limit=r.context.top_n_jobs)
         if cached_jobs:
-            emit_progress(f"Vector Cache: Found {len(cached_jobs)} fresh cached jobs (15ms)", stage="search")
+            emit_progress(f"Vector Cache: Found {len(cached_jobs)} fresh cached jobs ({(time.perf_counter() - started) * 1000:.1f} ms)", stage="search")
             return {"job_results": cached_jobs}
     except Exception as e:
         logger.info("Vector cache lookup skipped: %s", e)
@@ -114,7 +122,7 @@ def search_cache(state, runtime: Runtime = None):
 def route_after_cache(state, runtime: Runtime = None):
     """
     Conditional edge:
-    If cache provides enough fresh matches (>= min_jobs), jump straight to ranking (15ms path).
+    If cache provides enough fresh matches (>= min_jobs), jump straight to ranking.
     Otherwise, query live external APIs (Adzuna + Jooble) to discover new jobs.
     """
     r = get_runtime(runtime)
